@@ -10,7 +10,8 @@ const getCurrentMode = () => {
 import { useAuth as useCompanyAuth } from '~/store/company/auth.js';
 import { useAuth as useAdminAuth } from '~/store/admin/auth.js';
 
-const useAuth = getCurrentMode === 'company'
+// 必须调用 getCurrentMode()：实时会话沿用这里选出的登录态，选错会拿管理员 Token 请求公司域 API。
+const useAuth = getCurrentMode() === 'company'
 	? useCompanyAuth
 	: useAdminAuth;
 
