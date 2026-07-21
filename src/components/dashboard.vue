@@ -126,6 +126,13 @@
 			
 		</header>
 
+		<p
+			v-if="degraded"
+			class="mx-4 mb-2 rounded bg-amber-100 px-4 py-2 text-sm text-amber-800">
+			<i class="mdi mdi-lan-disconnect mr-2"></i>
+			实时连接已断开，页面正在使用 15 秒静默刷新。
+		</p>
+
 		<custom-dialog
 			v-model="showLogoutDialog"
 			:prevent="loading"
@@ -298,11 +305,18 @@
 
 <script setup>
 
-import { ref, defineAsyncComponent, computed } from 'vue';
+import { ref, defineAsyncComponent, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useForm } from '~/composables/form.js';
 import { useRouter } from 'vue-router';
 import { useAuth } from '~/plugins/mode.js';
 import axios from '~/plugins/axios.js';
+import { useRealtime } from '~/composables/realtime.js';
+
+const realtime = useRealtime();
+const { degraded } = realtime;
+// Dashboard 覆盖整个登录后生命周期；子页面只消费共享连接，不再各自创建 Socket。
+onMounted(realtime.start);
+onBeforeUnmount(realtime.stop);
 
 const year = (new Date()).getFullYear();
 
