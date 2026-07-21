@@ -29,18 +29,18 @@
 		{{ store.name }}
 
 		<small
-			v-if="isActive(store.token)"
-			class="text-green-700 ml-2 text-base">
+			class="ml-2 text-base"
+			:class="onlineClass(statusFor(store))">
 			<i
-				class="mdi mdi-radiobox-marked mr-2"></i>在线
-		</small>
-		<small
-			v-else
-			class="text-slate-400 ml-2 text-base">
-			<i
-				class="mdi mdi-radiobox-blank mr-2"></i>离线
+				class="mdi mr-2"
+				:class="statusFor(store).online ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'"/>
+			{{ onlineLabel(statusFor(store)) }}
 		</small>
 	</h1>
+
+	<store-realtime-card
+		v-if="store.id"
+		:store="store"/>
 
 	<tabs
 		class="my-4"
@@ -81,12 +81,14 @@
 </template>
 
 <script setup>
-import { defineAsyncComponent, ref, onBeforeMount, computed } from 'vue';
+import { defineAsyncComponent, ref, onBeforeMount, onBeforeUnmount, computed, watch } from 'vue';
 import { useMeta } from 'vue-meta';
-import { useTime } from '~/composables/time.js';
 import axios from '~/plugins/axios.js';
+import { useRealtime } from '~/composables/realtime.js';
+import { useStoreStatus } from '~/composables/store-status.js';
 
 const Tabs = defineAsyncComponent(() => import('~/components/tabs.vue'));''
+const StoreRealtimeCard = defineAsyncComponent(() => import('~/components/store-realtime-card.vue'));
 
 let store = ref({}),
 	{ storeId } = defineProps({
@@ -103,21 +105,35 @@ useMeta(computed(() => {
 	};
 }));
 
-onBeforeMount(async () => {
+const realtime = useRealtime();
+const { statusFor } = realtime;
+const { onlineLabel, onlineClass } = useStoreStatus();
+
+const refreshStore = async () => {
 	let { data } = await axios.get(`/stores/${storeId}`);
 	store.value = data;
+	// 详情 API 的快照先进入共享缓存，再由后续实时事件按时间戳覆盖。
+	realtime.rememberStore(data);
+};
+
+let fallbackTimer = null;
+const updateFallback = connected => {
+	if (fallbackTimer) clearInterval(fallbackTimer);
+	// 详情页与列表保持同一降级策略；轮询只在 Socket.IO 断开时存在。
+	fallbackTimer = connected ? null : setInterval(refreshStore, 15000);
+};
+
+const stopWatchConnection = watch(realtime.connected, updateFallback, { immediate: true });
+const stopWatchReconnect = watch(realtime.reconnectRevision, revision => {
+	if (revision > 0) refreshStore();
 });
 
-const {
-	isInMinutes,
-} = useTime();
-
-const isActive = token => {
-	if (!token) {
-		return false;
-	}
-	return isInMinutes(token.last_used_at, 60);
-};
+onBeforeMount(refreshStore);
+onBeforeUnmount(() => {
+	stopWatchConnection();
+	stopWatchReconnect();
+	if (fallbackTimer) clearInterval(fallbackTimer);
+});
 </script>
 
 <script>

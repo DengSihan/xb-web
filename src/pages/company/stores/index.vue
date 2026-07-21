@@ -62,6 +62,9 @@
 				<th>
 					在线状态
 				</th>
+				<th>播放状态</th>
+				<th>当前音频</th>
+				<th>播放进度</th>
 				<th>
 					操作
 				</th>
@@ -71,39 +74,40 @@
 			<template
 				v-if="data.data?.length">
 				<tr
-					v-for="{id, code, name, close_at, open_at, token = {}} in data.data">
+					v-for="store in data.data"
+					:key="store.id">
 					<td
 						class="font-mono"
-						v-html="highlight(id)"/>
+						v-html="highlight(store.id)"/>
 					<td
 						class="font-mono"
-						v-html="highlight(code)"/>
+						v-html="highlight(store.code)"/>
 					<td
-						v-html="highlight(name)"/>
+						v-html="highlight(store.name)"/>
 					<td>
-						{{ open_at }} - {{ close_at }}
+						{{ store.open_at }} - {{ store.close_at }}
 					</td>
 					<td>
-						<span
-							v-if="isActive(token)"
-							class="text-green-700">
+						<span :class="onlineClass(statusFor(store))">
 							<i
-								class="mdi mdi-radiobox-marked mr-2"></i>在线
-						</span>
-						<span
-							v-else
-							class="text-slate-400">
-							<i
-								class="mdi mdi-radiobox-blank mr-2"></i>离线
+								class="mdi mr-2"
+								:class="statusFor(store).online ? 'mdi-radiobox-marked' : 'mdi-radiobox-blank'"/>
+							{{ onlineLabel(statusFor(store)) }}
 						</span>
 					</td>
+					<td>{{ stateLabel(statusFor(store)) }}</td>
+					<td>
+						<span>{{ statusFor(store).audio?.name || '暂无' }}</span>
+						<small v-if="statusFor(store).audio" class="block text-slate-400">{{ categoryLabel(statusFor(store).audio.category) }}</small>
+					</td>
+					<td class="font-mono whitespace-nowrap">{{ progressLabel(statusFor(store)) }}</td>
 					<td>
 						<router-link
 							class="xb-link"
 							:to="{
 								name: 'stores/show',
 								params: {
-									storeId: id,
+									storeId: store.id,
 								}
 							}">
 							详情
@@ -114,7 +118,7 @@
 			<tr
 				v-else>
 				<td
-					colspan="5">
+					colspan="9">
 					<h4
 						class="py-4 text-slate-400">
 						没有结果
@@ -131,27 +135,20 @@
 <script setup>
 import { useMeta } from 'vue-meta';
 import { usePaginate } from '~/composables/paginate.js';
-import { useTime } from '~/composables/time.js';
+import { useStoreStatus } from '~/composables/store-status.js';
 
 useMeta({
 	title: '门店列表',
 });
 
+// realtime=true 会合并 Socket.IO 快照，并在断线时自动启用 15 秒静默 API 轮询。
 const {
 	data,
 	Paginator,
 	Filters,
 	highlight,
-} = usePaginate('/stores');
+    statusFor,
+} = usePaginate('/stores', { realtime: true });
 
-const {
-	isInMinutes,
-} = useTime();
-
-const isActive = token => {
-	if (!token) {
-		return false;
-	}
-	return isInMinutes(token.last_used_at, 60);
-};
+const { onlineLabel, onlineClass, stateLabel, categoryLabel, progressLabel } = useStoreStatus();
 </script>
