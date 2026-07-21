@@ -7,6 +7,8 @@ import { projectRealtimeStatus } from '~/utils/realtime-status.mjs';
 const SOCKET_PATH = '/realtime/socket.io';
 const SESSION_REFRESH_MS = 8 * 60 * 1000;
 const RETRY_MS = 15 * 1000;
+const CONTROL_TIMEOUT_MS = 7 * 1000;
+const CONTROL_ACTIONS = new Set(['play', 'pause', 'next']);
 
 // 这些状态是模块级单例：Dashboard、列表和详情可以共享同一个 Socket.IO 连接与状态缓存。
 const connected = ref(false);
@@ -159,6 +161,32 @@ export const useRealtime = () => {
         return projectRealtimeStatus(status, clock.value);
     };
 
+    const controlStore = async (storeId, action) => {
+        if (!socket?.connected) {
+            throw new Error('实时连接已断开，无法发送远程指令。');
+        }
+        if (!Number.isInteger(Number(storeId)) || !CONTROL_ACTIONS.has(action)) {
+            throw new Error('不支持的门店控制指令。');
+        }
+
+        let result;
+        try {
+            // 超时时间略长于服务端等待门店 ACK 的 5 秒，确保优先展示服务端的具体失败原因。
+            result = await socket.timeout(CONTROL_TIMEOUT_MS).emitWithAck('store:control', {
+                store_id: Number(storeId),
+                action,
+            });
+        } catch {
+            throw new Error('远程指令发送超时，请确认门店网络后重试。');
+        }
+
+        if (!result?.ok) {
+            throw new Error(result?.message || '门店未能执行远程指令。');
+        }
+
+        return result;
+    };
+
     return {
         connected,
         degraded: computed(() => started.value && !connected.value),
@@ -168,5 +196,6 @@ export const useRealtime = () => {
         rememberStore,
         rememberStores,
         statusFor,
+        controlStore,
     };
 };
