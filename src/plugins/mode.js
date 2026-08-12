@@ -10,9 +10,14 @@ const getCurrentMode = () => {
 import { useAuth as useCompanyAuth } from '~/store/company/auth.js';
 import { useAuth as useAdminAuth } from '~/store/admin/auth.js';
 
-// 必须调用 getCurrentMode()：实时会话沿用这里选出的登录态，选错会拿管理员 Token 请求公司域 API。
-const useAuth = getCurrentMode() === 'company'
-	? useCompanyAuth
-	: useAdminAuth;
+// 延迟到调用时再选择 Store，避免 mode -> store -> axios -> mode 的循环依赖
+// 在生产构建中提前读取尚未初始化的 Store。
+const useAuth = () => {
+	const useStore = getCurrentMode() === 'company'
+		? useCompanyAuth
+		: useAdminAuth;
+
+	return useStore();
+};
 
 export { getCurrentMode, useAuth };
