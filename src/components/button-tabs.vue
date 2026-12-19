@@ -15,7 +15,10 @@
 		class="flex relative tabs">
 		<button
 			v-for="{label, value} in tabs"
-			:to="value"
+			:key="value"
+			type="button"
+			:disabled="disabled"
+			:aria-pressed="value === modelValue"
             class="py-3 border-b-[3px] border-slate-100 w-[var(--option-width)] text-center"
             :class="{
                 'text-blue-600 hover:text-blue-400 bg-blue-100/50': value === modelValue,
@@ -31,6 +34,7 @@
 export default {
 
 	props: {
+		disabled: Boolean,
 		tabs: {
 			required: true,
 			type: Array,

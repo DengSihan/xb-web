@@ -1,6 +1,6 @@
 <template>
     <notifications
-        class="m-2"
+        class="m-2 max-w-[calc(100vw-1rem)]"
         position="bottom right"
         width="400px"
         :max="3"

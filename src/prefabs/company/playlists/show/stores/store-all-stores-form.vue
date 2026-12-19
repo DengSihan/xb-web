@@ -54,6 +54,7 @@ const props = defineProps({
 
 const emits = defineEmits([
 	'stored',
+	'submitting',
 	'close-dialog',
 ]);
 
@@ -62,7 +63,9 @@ const closeDialog = () => {
 }
 
 const storeStore = () => {
+	if (loading.value) return;
 	loading.value = true;
+	emits('submitting', true);
 
 	axios.post(
 			`/playlists/${props.playlist.id}/stores`,
@@ -76,6 +79,7 @@ const storeStore = () => {
 		})
 		.finally(() => {
 			loading.value = false;
+			emits('submitting', false);
 		});
 }
 </script>

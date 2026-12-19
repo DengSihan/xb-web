@@ -94,13 +94,11 @@ axios.interceptors.response.use(
 	},
 	error => {
 
-		let { status, statusText, data } = error.response;
-
-		statusText = statusText[status] || statusText;
+		const { status, statusText: reason, data } = error.response ?? {};
 		
 		notify({
-			title: `${status} ${statusText}`,
-			text: data.message,
+			title: status ? `${status} ${statusText[status] || reason}` : '网络连接失败',
+			text: data?.message || '请稍后重试。',
 			type: 'danger'
 		});
 

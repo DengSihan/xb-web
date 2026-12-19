@@ -2,24 +2,28 @@
 
     <tr>
         <td
+            data-label="ID"
             class="font-mono"
             v-html="highlight(store.id)"/>
         <td
+            data-label="编号"
             class="font-mono"
             v-html="highlight(store.code)"/>
-        <td
-            v-html="highlight(store.name)"/>
-        <td>
+        <td class="store-name">
+            <span v-html="highlight(store.name)"/>
+            <store-tags v-if="store.tags?.length" class="mt-1 max-w-xs" :tags="store.tags"/>
+        </td>
+        <td data-label="营业时间">
             {{ store.open_at }} - {{ store.close_at }}
         </td>
-        <td>
+        <td data-label="创建时间">
             <time
                 :datetime="store.created_at"
                 :title="fromNow(store.created_at)">
                 {{ formatTimestamp(store.created_at) }}
             </time>
         </td>
-        <td>
+        <td data-label="隶属公司">
             {{ store.company.name }}
         </td>
         <td>
@@ -91,6 +95,7 @@
 import { ref, defineAsyncComponent } from 'vue';
 import { useForm } from '~/composables/form.js';
 import { useTime } from '~/composables/time.js';
+import StoreTags from '~/components/store-tags.vue';
 import axios from '~/plugins/axios.js';
 
 const CustomDialog = defineAsyncComponent(

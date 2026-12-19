@@ -4,13 +4,13 @@
 		class="my-4">
 
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				基础信息
 			</h2>
 			<form
-				class="p-4 bg-slate-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-slate-50 p-4"
 				@submit.prevent="update">
 
 				<xb-input
@@ -32,6 +32,14 @@
 					v-model="form.name"
 					v-model:errors="errors.name"
 					required/>
+
+				<store-tag-editor
+					v-if="!isAdmin || store.company?.id"
+					v-model="form.tags"
+					:company-id="isAdmin ? store.company.id : undefined"
+					:errors="errors"
+					:disabled="loading"/>
+				<p v-else class="text-sm text-red-700" role="alert">无法获取所属公司，请刷新后再编辑标签。</p>
 
 				<xb-input
 					class="my-4"
@@ -61,13 +69,13 @@
 		</li>
 
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				授权信息
 			</h2>
 			<form
-				class="p-4 bg-amber-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-amber-50 p-4"
 				@submit.prevent="resetPassword">
 				<xb-button
 					:loading="resetting"
@@ -79,13 +87,13 @@
 		</li>
 
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				删除账户
 			</h2>
 			<form
-				class="p-4 bg-red-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-red-50 p-4"
 				@submit.prevent="destroyStore">
 
 				<xb-input
@@ -110,10 +118,12 @@
 </template>
 
 <script setup>
-import { onBeforeMount, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { pick } from 'lodash';
+import { isEqual, pick } from 'lodash';
 import { useForm } from '~/composables/form.js';
+import { getCurrentMode } from '~/plugins/mode.js';
+import StoreTagEditor from '~/components/store-tag-editor.vue';
 import { notify } from '@kyvg/vue3-notification';
 import axios from '~/plugins/axios.js';
 
@@ -121,12 +131,9 @@ const emit = defineEmits(['update:store']);
 
 const { store } = defineProps(['store']);
 
-const baseForm = {
-	name: '',
-	code: '',
-	open_at: 0,
-	close_at: 0,
-};
+const isAdmin = getCurrentMode() === 'admin';
+const tagNames = store => (store.tags ?? []).map(tag => tag.name);
+let savedTags = tagNames(store);
 
 let {
 	form,
@@ -134,20 +141,25 @@ let {
 	loading,
 	handleFormErrors,
 	clearFormErrors,
-} = useForm(baseForm);
-
-onBeforeMount(async () => {
-	form.value = pick(store, Object.keys(baseForm));
+} = useForm({
+	...pick(store, ['code', 'name', 'open_at', 'close_at']),
+	tags: savedTags,
 });
 
 const update = () => {
+	if (loading.value) return;
+	clearFormErrors();
 	loading.value = true;
+	const payload = { ...form.value };
+	// 仅在用户更改标签后同步，避免基础信息更新覆盖其他人刚添加的标签。
+	if (isEqual(payload.tags, savedTags)) delete payload.tags;
 	axios.put(
 			`/stores/${store.id}`,
-			form.value,
+			payload,
 		)
 		.then(({ data }) => {
-			clearFormErrors();
+			savedTags = tagNames(data);
+			form.value.tags = savedTags;
 			emit('update:store', data);
 			notify({
 			    title: '更新成功',

@@ -8,6 +8,7 @@ const setObjectAttrValueAsEmptyArray = (obj = {}) => {
 	Object.keys(obj).forEach(key => {
 		if (
 			!!obj[key]
+			&& !Array.isArray(obj[key])
 			&& typeof obj[key] === 'object'
 		) {
 			result[key] = setObjectAttrValueAsEmptyArray(obj[key]);
@@ -34,10 +35,9 @@ export const useForm = formData => {
 
 	let handleFormErrors = err => {
 
-		let { data } = err.response;
-		
-		Object.keys(data.errors).forEach(key => {
-			errors.value[key] = data.errors[key];
+		const validation = err.response?.data?.errors ?? {};
+		Object.keys(validation).forEach(key => {
+			errors.value[key] = validation[key];
 		});
 	};
 	

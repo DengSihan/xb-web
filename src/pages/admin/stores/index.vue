@@ -39,7 +39,7 @@
 			api="/companies/all"/>
 	</filters>
 	<table
-		class="xb-table my-4">
+		class="xb-table store-directory my-4">
 		<thead>
 			<tr>
 				<th>
@@ -75,20 +75,24 @@
 					v-for="store in data.data"
 					:key="store.id">
 					<td
+						data-label="ID"
 						class="font-mono"
 						v-html="highlight(store.id)"/>
-                    <td>
+                    <td data-label="隶属公司">
                         {{ store.company.name }}
                     </td>
 					<td
+						data-label="编号"
 						class="font-mono"
 						v-html="highlight(store.code)"/>
-					<td
-						v-html="highlight(store.name)"/>
-					<td>
+					<td class="store-name">
+						<span v-html="highlight(store.name)"/>
+						<store-tags class="mt-1 max-w-xs" :tags="store.tags"/>
+					</td>
+					<td data-label="营业时间">
 						{{ store.open_at }} - {{ store.close_at }}
 					</td>
-					<td>
+					<td data-label="在线状态">
 						<span :class="onlineClass(statusFor(store))">
 							<i
 								class="mdi mr-2"
@@ -96,12 +100,12 @@
 							{{ onlineLabel(statusFor(store)) }}
 						</span>
 					</td>
-					<td>{{ stateLabel(statusFor(store)) }}</td>
-					<td>
+					<td data-label="播放状态">{{ stateLabel(statusFor(store)) }}</td>
+					<td data-label="当前音频">
 						<span>{{ statusFor(store).audio?.name || '暂无' }}</span>
 						<small v-if="statusFor(store).audio" class="block text-slate-400">{{ categoryLabel(statusFor(store).audio.category) }}</small>
 					</td>
-					<td class="font-mono whitespace-nowrap">{{ progressLabel(statusFor(store)) }}</td>
+					<td data-label="播放进度" class="font-mono whitespace-nowrap">{{ progressLabel(statusFor(store)) }}</td>
 					<td>
 						<router-link
 							class="xb-link"
@@ -137,6 +141,7 @@
 import { useMeta } from 'vue-meta';
 import { usePaginate } from '~/composables/paginate.js';
 import { useStoreStatus } from '~/composables/store-status.js';
+import StoreTags from '~/components/store-tags.vue';
 
 useMeta({
 	title: '门店列表',

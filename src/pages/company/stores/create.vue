@@ -48,6 +48,11 @@
 			v-model:errors="errors.name"
 			required/>
 
+		<store-tag-editor
+			v-model="form.tags"
+			:errors="errors"
+			:disabled="loading"/>
+
 		<xb-input
 			class="my-4"
 			name="open_at"
@@ -81,6 +86,7 @@ import { useRouter } from 'vue-router';
 import { useMeta } from 'vue-meta';
 import { notify } from '@kyvg/vue3-notification';
 import { useForm } from '~/composables/form.js';
+import StoreTagEditor from '~/components/store-tag-editor.vue';
 import axios from '~/plugins/axios.js'
 
 useMeta({
@@ -92,9 +98,11 @@ const {
 	form,
 	errors,
 	handleFormErrors,
+	clearFormErrors,
 } = useForm({
 	name: '',
 	code: '',
+	tags: [],
 	open_at: '09:00',
 	close_at: '21:30',
 });
@@ -102,6 +110,8 @@ const {
 const router = useRouter();
 
 const storeStore = () => {
+	if (loading.value) return;
+	clearFormErrors();
 	loading.value = true;
 	axios.post(
 			`/stores`,

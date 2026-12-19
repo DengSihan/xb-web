@@ -6,7 +6,7 @@
 	<filters
 		searchLabel="ID/编号/名称"/>
 	<table
-		class="xb-table my-4">
+		class="xb-table store-directory my-4">
 		<thead>
 			<tr>
 				<th>

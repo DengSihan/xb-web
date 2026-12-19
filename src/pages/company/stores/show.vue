@@ -25,8 +25,8 @@
 	</nav>
 
 	<h1
-		class="text-2xl font-bold my-4 flex items-center">
-		{{ store.name }}
+		class="text-2xl font-bold mt-4 mb-2 flex flex-wrap items-center">
+		<span class="break-all">{{ store.name }}</span>
 
 		<small
 			class="ml-2 text-base"
@@ -38,12 +38,14 @@
 		</small>
 	</h1>
 
+	<store-tags v-if="store.id" :tags="store.tags"/>
+
 	<store-realtime-card
 		v-if="store.id"
 		:store="store"/>
 
 	<tabs
-		class="my-4"
+		class="my-4 text-sm sm:text-base"
 		:links="[
 			{
 				label: `<i class='mdi mdi-store mr-2'></i>门店概览`,
@@ -86,6 +88,7 @@ import { useMeta } from 'vue-meta';
 import axios from '~/plugins/axios.js';
 import { useRealtime } from '~/composables/realtime.js';
 import { useStoreStatus } from '~/composables/store-status.js';
+import StoreTags from '~/components/store-tags.vue';
 
 const Tabs = defineAsyncComponent(() => import('~/components/tabs.vue'));''
 const StoreRealtimeCard = defineAsyncComponent(() => import('~/components/store-realtime-card.vue'));

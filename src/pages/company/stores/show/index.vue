@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="grid grid-cols-3 gap-2 my-4 p-4 bg-slate-50 rounded">
+		class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 my-4 p-4 bg-slate-50 rounded break-all">
 
 		<p
 			class="-mx-2 flex">

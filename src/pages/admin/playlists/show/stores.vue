@@ -12,7 +12,7 @@
 	</filters>
 
 	<table
-		class="xb-table my-4">
+		class="xb-table store-directory my-4">
 		<thead>
 			<tr>
 				<th>
@@ -52,7 +52,7 @@
 			<tr
 				v-else>
 				<td
-					colspan="6">
+					colspan="7">
 					<h4
 						class="py-4 text-slate-400">
 						没有结果
