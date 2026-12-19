@@ -72,7 +72,10 @@ const props = defineProps({
     disabled: Boolean,
 });
 const emit = defineEmits(['update:modelValue']);
-const { tags, search, filtered, loading, failed, load } = useStoreTags({ company_id: props.companyId });
+const { tags, search, filtered, loading, failed, load } = useStoreTags({
+    company_id: props.companyId,
+    include_empty: 1,
+});
 
 const available = computed(() => {
     const selected = new Set(props.modelValue.map(tagKey));

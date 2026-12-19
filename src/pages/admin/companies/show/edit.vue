@@ -4,13 +4,13 @@
 		class="my-4">
 
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				基础信息
 			</h2>
 			<form
-				class="p-4 bg-slate-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-slate-50 p-4"
 				@submit.prevent="update">
 
 				<xb-input
@@ -42,14 +42,19 @@
 			</form>
 		</li>
 
+		<li class="my-4 md:flex">
+			<h2 class="w-32 leading-10 font-semibold">门店标签</h2>
+			<company-store-tags :key="company.id" :company-id="company.id"/>
+		</li>
+
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				授权信息
 			</h2>
 			<form
-				class="p-4 bg-amber-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-amber-50 p-4"
 				@submit.prevent="resetPassword">
 				<xb-button
 					:loading="resetting"
@@ -61,13 +66,13 @@
 		</li>
 
 		<li
-			class="flex my-4">
+			class="my-4 md:flex">
 			<h2
 				class="w-32 leading-10 font-semibold">
 				删除账户
 			</h2>
 			<form
-				class="p-4 bg-red-50 rounded w-[calc(100%-theme('space.32'))]"
+				class="min-w-0 flex-1 rounded bg-red-50 p-4"
 				@submit.prevent="destroyCompany">
 
 				<xb-input
@@ -98,6 +103,7 @@ import { pick } from 'lodash';
 import { useForm } from '~/composables/form.js';
 import { notify } from '@kyvg/vue3-notification';
 import axios from '~/plugins/axios.js';
+import CompanyStoreTags from '~/prefabs/admin/companies/store-tags.vue';
 
 const emit = defineEmits(['update:company']);
 

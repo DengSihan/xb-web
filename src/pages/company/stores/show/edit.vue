@@ -153,6 +153,7 @@ const update = () => {
 	const payload = { ...form.value };
 	// 仅在用户更改标签后同步，避免基础信息更新覆盖其他人刚添加的标签。
 	if (isEqual(payload.tags, savedTags)) delete payload.tags;
+	else payload.original_tags = savedTags;
 	axios.put(
 			`/stores/${store.id}`,
 			payload,
@@ -167,8 +168,12 @@ const update = () => {
 			    type: 'success',
 			});
 		})
-		.catch(errors => {
-			handleFormErrors(errors);
+		.catch(error => {
+			if (error.response?.status === 409) {
+				errors.value.tags = [error.response.data.message];
+				return;
+			}
+			handleFormErrors(error);
 		})
 		.finally(() => {
 			loading.value = false;

@@ -96,11 +96,14 @@ axios.interceptors.response.use(
 
 		const { status, statusText: reason, data } = error.response ?? {};
 		
-		notify({
-			title: status ? `${status} ${statusText[status] || reason}` : '网络连接失败',
-			text: data?.message || '请稍后重试。',
-			type: 'danger'
-		});
+		// 弹窗内已有错误和重试入口时，不叠加可能遮挡操作按钮的全局通知。
+		if (!error.config?.inlineErrors || status === 401) {
+			notify({
+				title: status ? `${status} ${statusText[status] || reason}` : '网络连接失败',
+				text: data?.message || '请稍后重试。',
+				type: 'danger'
+			});
+		}
 
 
 		if (status === 401) {
